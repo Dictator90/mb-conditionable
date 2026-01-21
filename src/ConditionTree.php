@@ -179,6 +179,50 @@ class ConditionTree implements ConditionTreeInterface
     }
 
     /**
+     * Adds a condition to the tree using the OR operator.
+     * @param ...$condition
+     * @return static
+     *
+     * <code>
+     *     $tree->whereOr(['el.id', 1], ['el.id', 2]);
+     * </code>
+     */
+    public function whereOr(array ...$condition): static
+    {
+        $where = self::create()->setContext($this->contextRegistry)->logic('or');
+        foreach ($condition as $cond) {
+            if (is_array($cond)) {
+                $where->where(...$cond);
+            }
+        }
+        $this->where($where);
+
+        return $this;
+    }
+
+    /**
+     * Adds a condition to the tree using the AND operator.
+     * @param ...$condition
+     * @return static
+     *
+     * <code>
+     *     $tree->whereAnd(['el.id', 1], ['el.id', 2]);
+     * </code>
+     */
+    public function whereAnd(array ...$condition): static
+    {
+        $where = self::create()->setContext($this->contextRegistry)->logic('and');
+        foreach ($condition as $cond) {
+            if (is_array($cond)) {
+                $where->where(...$cond);
+            }
+        }
+        $this->where($where);
+
+        return $this;
+    }
+
+    /**
      * Adds a NOT condition (negated sub‑tree) to the tree.
      *
      * @param mixed ...$condition Condition parameters

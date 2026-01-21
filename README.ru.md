@@ -23,11 +23,9 @@ composer require mb4it/conditionable
 ## Быстрый старт
 
 ```php
-$condition = condition();
-// или ConditionTree::create();
-$result = $condition
-    ->where('name', '=', 'John')
-    ->where('age', '>', 18)
+$result = condition()
+    ->where($name, '=', 'John')
+    ->where($age, '>', 18)
     ->calculate()
     ->result(); // true или false
 ```
@@ -38,13 +36,13 @@ $result = $condition
 
 ```php
 // Три аргумента: target, operator, value
-->where('price', '>', 100)
+->where('120', '>', 100)
 
 // Два аргумента: target, value (оператор по умолчанию '=')
-->where('status', 'active')
+->where($status, 'active')
 
 // Один аргумент: target (оператор '=', значение true)
-->where('isValid')
+->where(SampleClass::isValid())
 ```
 
 ### Контекстные объекты
@@ -96,8 +94,7 @@ $result = condition()
 ### Вложенные условия
 
 ```php
-$inner = condition()
-    ->where('score', '>', 100);
+$inner = condition()->where('score', '>', 100);
 
 $result = condition()
     ->where('isValid', true)

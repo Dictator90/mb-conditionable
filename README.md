@@ -23,11 +23,9 @@ composer require mb4it/conditionable
 ## Quick Start
 
 ```php
-use function MB\Support\Conditionable\condition;
-
 $result = condition()
-    ->where('name', '=', 'John')
-    ->where('age', '>', 18)
+    ->where($name, '=', 'John')
+    ->where($age, '>', 18)
     ->calculate()
     ->result(); // true or false
 ```
@@ -38,13 +36,13 @@ $result = condition()
 
 ```php
 // Three arguments: target, operator, value
-->where('price', '>', 100)
+->where('120', '>', 100)
 
 // Two arguments: target, value (operator defaults to '=')
-->where('status', 'active')
+->where($status, 'active')
 
 // One argument: target (operator '=', value true)
-->where('isValid')
+->where(SampleClass::isValid())
 ```
 
 ### Context Objects
@@ -96,8 +94,7 @@ $result = condition()
 ### Nested Conditions
 
 ```php
-$inner = condition()
-    ->where('score', '>', 100);
+$inner = condition()->where('score', '>', 100);
 
 $result = condition()
     ->where('isValid', true)
@@ -141,7 +138,7 @@ $result = condition()
 
 ```php
 // Negate a single condition
-->whereNot('status', '=', 'banned')
+->whereNot('status', 'banned')
 
 // Negate the entire tree
 ->negative()
