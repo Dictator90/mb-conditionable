@@ -3,6 +3,13 @@ namespace MB\Support\Conditionable\Actions;
 
 use InvalidArgumentException;
 use MB\Support\Conditionable\Contracts\ActionInterface;
+use MB\Support\Conditionable\Actions\Class\{ExtendsClassAction,
+    HasMethodAction,
+    HasPropertyAction,
+    HasPublicPropertyAction,
+    ImplementAction,
+    InstanceofAction,
+    UsesTraitAction};
 
 final class ActionRegistry
 {
@@ -21,6 +28,15 @@ final class ActionRegistry
         InAction::class,
         BetweenAction::class,
         LikeAction::class,
+        RegexAction::class,
+
+        InstanceofAction::class,
+        ImplementAction::class,
+        ExtendsClassAction::class,
+        HasMethodAction::class,
+        HasPropertyAction::class,
+        HasPublicPropertyAction::class,
+        UsesTraitAction::class,
     ];
 
     /**

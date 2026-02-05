@@ -3,6 +3,7 @@
 namespace MB\Support\Conditionable;
 
 use Closure;
+use MB\Support\Conditionable\Context\Registry;
 use RuntimeException;
 use Throwable;
 
@@ -11,7 +12,9 @@ class CalculationResult
     protected ?bool $value = null;
     protected bool $resolved = false;
 
-    public function __construct(protected Closure $resolver){}
+    public function __construct(protected Closure $resolver, protected ?Registry $context)
+    {
+    }
 
     /**
      * Выполняет вычисление один раз (lazy)
@@ -27,19 +30,18 @@ class CalculationResult
     }
 
     /**
-     * Выполняет callback'и в зависимости от результата
+     * Выполняет callback
+     * @param callable(bool, Registry):void $callback
      */
-    public function then(?callable $onTrue = null, ?callable $onFalse = null): self
+    public function then(callable $callback): self
     {
         $value = $this->resolve();
 
-        if ($value && $onTrue) {
-            $onTrue();
+        if (!$this->context) {
+            $this->context = new Registry();
         }
 
-        if (!$value && $onFalse) {
-            $onFalse();
-        }
+        $callback($value, $this->context);
 
         return $this;
     }

@@ -72,6 +72,6 @@ trait Conditionable
             }
         }
 
-        return $condition->calculate()->result();
+        return $condition->result();
     }
 }

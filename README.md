@@ -1,238 +1,283 @@
-# MB Conditionable
+# Conditionable
 
-A lightweight PHP library providing a fluent API for building and evaluating complex conditional logic structures.
+Легковесная PHP-библиотека с fluent API для построения и вычисления сложных условных логических структур.
 
-[![PHP >= 8.1](https://img.shields.io/badge/PHP-%3E%3D%208.1-777BB4?logo=php)](https://php.net)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+## Возможности
 
-## Features
+- **Fluent API**: Интуитивно понятный интерфейс для построения условий
+- **Гибкие операторы**: Поддержка множества операторов сравнения и проверки типов
+- **Контекстная система**: Разрешение значений из объектов, массивов и классов
+- **Вложенные условия**: Создание сложных логических деревьев с AND/OR
+- **Trait-интеграция**: Встроенный трейт для добавления возможностей в ваши классы
+- **Расширяемость**: Легкое добавление пользовательских операторов
 
-- **Fluent Interface** - Chainable methods for intuitive condition building
-- **AND/OR Logic** - Combine conditions with logical operators
-- **Nested Conditions** - Support for sub-filters and complex logic trees
-- **Context Resolution** - Resolve values from objects, arrays, classes, and callables
-- **Lazy Evaluation** - Results are computed only when needed
-- **Extensible Actions** - Register custom comparison operators
+## Установка
 
-## Installation
+Требуется PHP 8.1 или выше.
 
 ```bash
 composer require mb4it/conditionable
 ```
 
-## Quick Start
+## Быстрый старт
+
+### Простые условия
 
 ```php
+$result = (new ConditionTree())
+    ->where(fn() => time(), '>', 0)
+    ->result();
+//true
+    
+//Или использовать функцию
 $result = condition()
-    ->where($name, '=', 'John')
-    ->where($age, '>', 18)
-    ->calculate()
-    ->result(); // true or false
+    ->where(fn() => time(), '>', 0)
+    ->result();
+// true
+
 ```
 
-## Usage
-
-### Basic Conditions
+### Контекст объекта
 
 ```php
-// Three arguments: target, operator, value
-->where('120', '>', 100)
+class User {
+    public string $name = 'John';
+    public int $age = 25;
+}
 
-// Two arguments: target, value (operator defaults to '=')
-->where($status, 'active')
-
-// One argument: target (operator '=', value true)
-->where(SampleClass::isValid())
-```
-
-### Context Objects
-
-```php
 $user = new User();
-$user->name = 'Alice';
-$user->age = 25;
 
 $result = condition()
     ->context($user, 'u')
-    ->where('u.name', 'Alice')
+    ->where('u.name', 'John')
     ->where('u.age', '>=', 18)
-    ->calculate()
     ->result();
-```
+// true
 
-### Array Context
-
-```php
-$data = ['age' => 25, 'city' => 'New York'];
-
-$result = condition()
-    ->context($data, 'user')
-    ->where('user.age', '>', 18)
-    ->calculate()
+// или
+$result = condition(['u' => $user])
+    ->where('u.name', 'John')
+    ->where('u.age', '>=', 18)
     ->result();
+// true
 ```
 
-### Logical Operations
-
-```php
-// AND logic (default)
-$result = condition()
-    ->where('status', 'active')
-    ->where('type', 'premium')
-    ->calculate()
-    ->result();
-
-// OR logic
-$result = condition()
-    ->logic('or')
-    ->where('status', 'active')
-    ->where('type', 'premium')
-    ->calculate()
-    ->result();
-```
-
-### Nested Conditions
-
-```php
-$inner = condition()->where('score', '>', 100);
-
-$result = condition()
-    ->where('isValid', true)
-    ->where($inner)  // Nested condition
-    ->calculate()
-    ->result();
-```
-
-### Special Operators
-
-```php
-// IN
-->whereIn('status', ['active', 'pending'])
-
-// BETWEEN
-->whereBetween('age', 18, 65)
-
-// LIKE (with % wildcard support)
-->whereLike('name', 'John%')
-->whereLike('email', '%@example.com')
-
-// NULL checks
-->whereNull('deleted_at')
-->whereNotNull('published_at')
-```
-
-### Lazy Evaluation
-
-```php
-$result = condition()
-    ->where('isValid', true)
-    ->calculate()
-    ->then(
-        onTrue: fn() => echo 'Condition passed!',
-        onFalse: fn() => echo 'Condition failed!'
-    )
-    ->finally(fn() => cleanup());
-```
-
-### Negation
-
-```php
-// Negate a single condition
-->whereNot('status', 'banned')
-
-// Negate the entire tree
-->negative()
-```
-
-### Custom Actions
-
-```php
-use MB\Support\Conditionable\Actions\ActionRegistry;
-use MB\Support\Conditionable\Contracts\ActionInterface;
-
-class MyAction implements ActionInterface
-{
-    public static function operator(): string
-    {
-        return 'myOperator';
-    }
-
-    public static function handle($a, $b): bool
-    {
-        return /* your comparison logic */;
-    }
-}
-
-// Register the action
-ActionRegistry::register(MyAction::class);
-
-// Use it
-condition()
-    ->where('field', 'myOperator', $value)
-    ->calculate();
-```
-
-### Using with Trait
-
-Add conditionable functionality directly to your classes using the `Conditionable` trait:
+### Использование Trait
 
 ```php
 use MB\Support\Conditionable\Traits\Conditionable;
 
-class User
-{
+class Product {
     use Conditionable;
     
-    public string $name = 'John';
-    public int $age = 25;
-    public bool $isActive = true;
+    public float $price = 150.0;
+    public string $category = 'electronics';
 }
 
-$user = new User();
+$product = new Product();
 
-// Build conditions using the class as context
-// this - is alias for context User
-$result = $user->condition()
-    ->where('this.name', 'John')
-    ->where('this.age', '>=', 18)
-    ->calculate()
-    ->then(
-        onTrue: fn() => $logger->info('User is valid'),
-        onFalse: fn() => $logger->info('User is invalid')
-    )
+// При использовании Trait классе
+// Его алиас для контекста -> this
+$result = $product->condition()
+    ->where('this.price', '>', 100)
+    ->where('this.category', 'electronics')
     ->result();
 
-// Or use the shortcut check() method (no need prefix this.)
-$passed = $user->check(['name', 'John'], ['age', '>=', 18]);
-// same as $user->check(['this.name', 'John'], ['this.age', '>=', 18])
-// true or false
+// true
 ```
 
-## Available Operators
+Или используйте метод `check()` для быстрой проверки:
 
-| Operator | Class | Description |
-|----------|-------|-------------|
-| `=`, `==` | `EqualAction` | Loose equality |
-| `===` | `EqualStrictAction` | Strict equality |
-| `!=`, `<>` | `UnequalAction` | Loose inequality |
-| `!==` | `UnequalStrictAction` | Strict inequality |
-| `>` | `GreaterAction` | Greater than |
-| `>=` | `GreaterEqualAction` | Greater than or equal |
-| `<` | `LessAction` | Less than |
-| `<=` | `LessEqualAction` | Less than or equal |
-| `in` | `InAction` | Value in list |
-| `between` | `BetweenAction` | Value in range [min, max] |
-| `like` | `LikeAction` | Pattern matching |
+```php
+$result = $product->check(['this.price', '>', 100], ['this.category', 'electronics']);
+// true
+```
 
-## Requirements
+## Доступные операторы
 
-- PHP >= 8.1
-- 
-## Testing
+### Операторы сравнения
+
+| Оператор | Описание | Пример |
+|----------|----------|--------|
+| `=` | Равно | `where('field', '=', 'value')` |
+| `<>` или `!=` | Не равно | `where('field', '<>', 'value')` |
+| `===` | Строгое равенство | `where('field', '===', 'value')` |
+| `!==` | Строгое неравенство | `where('field', '!==', 'value')` |
+| `>` | Больше | `where('field', '>', 10)` |
+| `>=` | Больше или равно | `where('field', '>=', 10)` |
+| `<` | Меньше | `where('field', '<', 10)` |
+| `<=` | Меньше или равно | `where('field', '<=', 10)` |
+
+### Операторы коллекций
+
+| Оператор | Описание | Пример                     |
+|----------|----------|----------------------------|
+| `in` | Входит в массив | `in('field', [1, 2, 3])`   |
+| `between` | В диапазоне | `between('field', 10, 20)` |
+
+### Строковые операторы
+
+| Оператор | Описание | Пример                          |
+|----------|----------|---------------------------------|
+| `like` | LIKE-поиск | `like('field', 'prefix%')`      |
+| `regex` | Регулярное выражение | `regex('field', '/^pattern$/')` |
+
+### Операторы классов
+
+| Оператор | Описание | Пример |
+|----------|----------|--------|
+| `instanceof` | Проверка экземпляра | `instanceof($object, SomeClass::class)` |
+| `implement` | Реализует интерфейс | `implement(Class::class, SomeInterface::class)` |
+| `extends` | Наследует класс | `extends(Class::class, ParentClass::class)` |
+| `uses_trait` | Использует трейт | `usesTrait(Class::class, SomeTrait::class)` |
+| `has_method` | Имеет метод | `hasMethod(Class::class, 'methodName')` |
+| `has_property` | Имеет свойство | `hasProperty(Class::class, 'propertyName')` |
+| `has_public_property` | Имеет публичное свойство | `hasPublicProperty(Class::class, 'propertyName')` |
+
+## Продвинутое использование
+
+### Логика AND/OR
+
+```php
+condition()
+    ->logicOr() // по умолчанию 'and'
+    ->where('field1', 'value1')
+    ->where('field2', 'value2')
+    ->calculate()
+    ->result();
+
+// Или
+condition()
+    ->orGroup(
+        function(ConditionTree $tree) { 
+            $tree
+                ->where('field1', 'value1') 
+                ->where('field2', 'value2');
+        }
+    )
+    ->result();
+```
+
+### Отрицание условий
+
+```php
+// Отрицание всего условия
+$tree = condition()
+    ->where('field', 'value')
+    ->negative()
+    ->result();
+
+// Отрицание отдельного условия
+condition()
+    ->notGroup(fn (ConditionTree $cond) => $cond->where('field', 'value'))
+    ->result();
+```
+
+### Вложенные условия
+
+```php
+$inner = condition()
+    ->logicOr()
+    ->where('field1', 'value1')
+    ->where('field2', 'value2')
+
+$result = condition()
+    ->where('mainField', 'mainValue')
+    ->where($inner)
+    ->result();
+```
+
+### Разрешение значений из контекста
+
+```php
+$array = ['age' => 25];
+$policy = ['minAge' => 18];
+
+condition()
+    ->context($array, 'data')
+    ->context($policy, 'rule')
+    ->where('data.age', '>=', 'rule.minAge')
+    ->result();
+```
+
+### Поддержка callable
+
+```php
+condition()
+    ->where(fn() => getValue(), '>', 10)
+    ->where([SomeClass::class, 'staticMethod'], '=', 'expected')
+    ->result();
+```
+
+### Callback при выполнении условия
+
+```php
+$result = condition()
+    ->where('field', 'value')
+    ->calculate()
+    ->then(
+        function(bool $isTrue, Registry $context) { ... }
+    )
+    ->result();
+```
+
+## Создание пользовательских операторов
+
+Реализуйте интерфейс `ActionInterface` и зарегистрируйте действие:
+
+```php
+use MB\Support\Conditionable\Contracts\ActionInterface;
+use MB\Support\Conditionable\Actions\ActionRegistry;
+
+class CustomAction implements ActionInterface
+{
+    public static function operator(): string
+    {
+        return 'custom_operator';
+    }
+
+    public static function handle($a, $b): bool
+    {
+        // ваша логика
+        return $a === $b;
+    }
+}
+
+// Регистрация
+ActionRegistry::register(CustomAction::class);
+
+// Использование
+condition()
+    ->where('field', 'custom_operator', 'value')
+    ->result();
+```
+
+## Тестирование
 
 ```bash
-./vendor/bin/phpunit tests/ConditionTest.php
-```
-## License
+# Установка зависимостей
+composer install
 
-This project is licensed under the MIT License.
+# Запуск тестов
+./vendor/bin/phpunit
+```
+
+## Структура проекта
+
+```
+├── src/
+│   ├── Actions/           # Реализации операторов
+│   │   └── Class/        # Операторы для работы с классами
+│   ├── Context/          # Система контекстов
+│   ├── Contracts/        # Интерфейсы
+│   ├── Traits/          # Трейты для интеграции
+│   ├── Condition.php    # Условие
+│   ├── ConditionTree.php # Дерево условий
+│   └── functions.php    # Глобальные функции
+├── tests/               # Тесты PHPUnit
+└── composer.json
+```
+
+## Лицензия
+
+MIT

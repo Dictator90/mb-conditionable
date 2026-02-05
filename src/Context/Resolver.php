@@ -13,7 +13,7 @@ final class Resolver implements ContextResolverInterface
      */
     protected array $cache = [];
 
-    public function resolve(mixed $context, string $key, string $path): callable
+    public function resolve(mixed $context, string $key, ?string $path): callable
     {
         $cacheKey = $this->makeCacheKey($context, $key, $path);
 
@@ -30,7 +30,7 @@ final class Resolver implements ContextResolverInterface
         $this->cache = [];
     }
 
-    protected function makeCacheKey(mixed $context, string $key, string $path): string
+    protected function makeCacheKey(mixed $context, string $key, ?string $path): string
     {
         $type = match (true) {
             is_array($context) => 'array',
@@ -39,14 +39,20 @@ final class Resolver implements ContextResolverInterface
             default => 'scalar',
         };
 
+        $path ??= 'null';
+
         return "{$key}|{$path}|{$type}";
     }
 
-    protected function buildResolver(mixed $context, string $path): callable
+    protected function buildResolver(mixed $context, ?string $path): callable
     {
         // array
-        if (is_array($context)) {
+        if (is_array($context) && $path !== null) {
             return fn () => $context[$path] ?? null;
+        }
+
+        if (is_null($path)) {
+            return fn () => $context;
         }
 
         // object

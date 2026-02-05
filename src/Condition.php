@@ -7,7 +7,7 @@ use MB\Support\Conditionable\Contracts\ConditionInterface;
 class Condition implements ConditionInterface
 {
     /**
-     * @var string|int|float|callable|\Closure
+     * @var string|int|float|callable
      */
     protected mixed $target;
 
@@ -83,7 +83,7 @@ class Condition implements ConditionInterface
         return new CalculationResult(
             function () use ($target, $value) {
                 return action($this->operator ?: '=')::handle($target, $value);
-            }
+            }, null
         );
     }
 
